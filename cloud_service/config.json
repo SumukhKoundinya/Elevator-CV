@@ -1,0 +1,7 @@
+{
+  "api_key": "change-me",
+  "db_path": "cloud_service/data/occupancy.db",
+  "host": "0.0.0.0",
+  "port": 9000,
+  "cors_origins": ["http://localhost:5173"]
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Elevator Occupancy Edge Service
+After=network.target
+
+[Service]
+Type=simple
+# Adjust to the actual install path and venv on the edge device.
+WorkingDirectory=/opt/elevator_cv
+ExecStart=/opt/elevator_cv/.venv/bin/uvicorn edge_service.app:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+User=elevator
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

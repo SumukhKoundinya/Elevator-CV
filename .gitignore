@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pt
+logs/
+config/calibration.json
+test_videos/
+.venv/
+venv/
+cloud_service/data/
+frontend/node_modules/
+frontend/dist/
+frontend/.env

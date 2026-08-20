@@ -1,0 +1,25 @@
+# Edge device image: full CV pipeline (OpenCV + PyTorch + YOLO) + web service.
+# Build/run this on (or for) the device physically attached to the elevator camera.
+#
+#   docker build -f Dockerfile.edge -t elevator-edge .
+#   docker run --rm -p 8000:8000 --device=/dev/video0 elevator-edge
+#
+# For a USB camera, --device=/dev/video0 passes the camera through to the
+# container. For an RTSP camera, no --device flag is needed - just make sure
+# camera.source in config/elevator_config.yaml points at the RTSP URL.
+FROM python:3.11-slim
+
+# OpenCV needs these system libraries even in headless/server environments.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+CMD ["uvicorn", "edge_service.app:app", "--host", "0.0.0.0", "--port", "8000"]

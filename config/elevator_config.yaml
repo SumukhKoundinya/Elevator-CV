@@ -1,0 +1,74 @@
+# Elevator CV occupancy system - default configuration
+# All values here can be overridden with --config /path/to/other.yaml
+
+camera:
+  source: 0                # 0=webcam index, or path to video file, or rtsp:// URL
+  inference_width: 640      # frame is resized to this width before running the detector
+  frame_skip: 0             # number of frames to skip between detector runs (0 = run every frame)
+  capture_width: 1280
+  capture_height: 720
+
+elevator:
+  floor_width: 1.5          # physical floor width in meters (short side)
+  floor_depth: 1.8          # physical floor depth in meters
+  output_width: 600         # bird's-eye canvas width in pixels
+  output_height: 800        # bird's-eye canvas height in pixels
+  max_people: 10            # capacity used for people-count based capacity %
+
+detection:
+  model_name: yolov8n.pt    # ultralytics model checkpoint, swappable
+  confidence_threshold: 0.35
+  device: auto              # auto | cpu | cuda
+  object_classes:            # COCO classes treated as "space occupying objects"
+    - backpack
+    - suitcase
+    - handbag
+    # NOTE: stroller / wheelchair / box are not standard COCO classes.
+    # They are listed here so a custom-trained/fine-tuned model can be swapped in later
+    # (see detection/object_detector.py for the extension point).
+    - stroller
+    - wheelchair
+    - box
+
+footprint:
+  person_radius_m: 0.25     # approximate radius (meters) of a standing person's floor footprint
+  object_radius_scale: 0.6  # object footprint radius = bbox-derived radius * this scale
+
+occupancy:
+  low_threshold: 40
+  medium_threshold: 65
+  high_threshold: 85
+  people_capacity_critical: 90   # people_capacity_percentage above which the elevator is flagged critical
+
+tracking:
+  max_disappeared: 15       # frames a track can go undetected before being removed
+  max_distance: 0.6         # max normalized centroid distance (bird's-eye) for a match
+  smoothing_window: 10       # frames used for temporal smoothing of the displayed people count
+
+logging:
+  enabled: true
+  interval_seconds: 1.0
+  csv_path: logs/occupancy_log.csv
+  json_path: logs/occupancy_log.json
+  save_raw_video: false     # privacy: raw video is NOT saved unless explicitly enabled
+
+performance:
+  display_fps_cap: 30
+
+# Edge web service (edge_service/app.py) - local dashboard / API served from the
+# device attached to the elevator camera.
+edge:
+  site_id: elevator-01          # unique identifier for this elevator, used by the cloud backend
+  host: 0.0.0.0
+  port: 8000
+  enable_video_stream: true     # MJPEG debug stream for the on-site dashboard (never sent to the cloud)
+  public_url: ""                # reachable address of this edge device, e.g. http://192.168.1.50:8000
+                                 # advertised to the cloud so the frontend can link to the live stream
+
+# Optional: push anonymous aggregate snapshots (no video, no images) to a cloud
+# backend for multi-site monitoring. Disabled by default.
+cloud:
+  enabled: false
+  url: "http://localhost:9000"
+  api_key: "change-me"
+  push_interval_seconds: 5

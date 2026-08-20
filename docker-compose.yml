@@ -1,0 +1,28 @@
+# Cloud-side stack: multi-site aggregation backend + dashboard frontend.
+# The edge service (Dockerfile.edge) runs separately, physically at each
+# elevator, and pushes snapshots to cloud-api's /api/ingest over the network.
+services:
+  cloud-api:
+    build:
+      context: .
+      dockerfile: cloud_service/Dockerfile
+    ports:
+      - "9000:9000"
+    environment:
+      - CLOUD_API_KEY=change-me
+      - CLOUD_DB_PATH=/data/occupancy.db
+    volumes:
+      - cloud-data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_CLOUD_API_URL: http://localhost:9000
+    ports:
+      - "5173:80"
+    depends_on:
+      - cloud-api
+
+volumes:
+  cloud-data:
